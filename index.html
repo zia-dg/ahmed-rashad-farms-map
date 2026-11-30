@@ -431,7 +431,7 @@ function detail(i){dvClose();try{window.sbHide&&window.sbHide();var _g=document.
  const em=v.em!==undefined&&v.em!==''?v.em:'—';
  const pc=x=>n?(c[x]*100/n).toFixed(1)+'%':'';
  const sv=n?'<div class="db">'+['A','B','C','F'].map(x=>'<i class="b'+x+'" style="width:'+(c[x]*100/n)+'%"></i>').join('')+'</div><div class="dt">'+['A','B','C','F'].map(x=>'<span class="b'+x+'">'+x+': '+c[x]+' ('+pc(x)+')</span>').join('')+'</div>':'';
- const html='<div class="dv-box"><button class="dv-x" aria-label="إغلاق">✕</button><button class="dv-snd" aria-label="الصوت">'+(SND?'🔊':'🔇')+'</button><div class="dv-head"><h2>فدان '+esc(k)+'</h2><span class="chip" style="background:'+vc+'">'+esc(v.v||'غير محدد')+'</span><span class="chip g">'+esc(sec(d))+'</span><span class="chip g">≈ 0.94 فدان • 3,960 م²</span></div>'
+ const html='<div class="dv-box"><button class="dv-x" aria-label="إغلاق">✕</button><button class="dv-snd" aria-label="الصوت">'+(SND?'🔊':'🔇')+'</button><div class="dv-head"><h2>فدان '+esc(k)+'</h2><span class="chip" style="background:'+vc+'">'+esc(v.v||'غير محدد')+'</span><span class="chip g">'+esc(sec(d))+'</span></div>'
  +'<div class="dv-wrap" id="dvw"><svg id="dva" class="dv-ar"></svg><div class="dv-grid">'
  +card('l1','l',.2,'#00897b','📅','تاريخ الزراعة',esc(fdate(v.dt)),esc(age(v.dt)))
  +card('l2','l',.5,'#3949ab','🔢','المرحلة',esc(v.ph||'—'))
