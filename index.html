@@ -261,7 +261,21 @@ main{position:relative}
 #wel .en{font-size:11px;letter-spacing:.05em;text-align:center;white-space:normal;overflow-wrap:anywhere}
 }
 @media(prefers-reduced-motion:reduce){#wel .wc{animation:none}#wel,#lang{transition:none}}
+
+#gm{position:fixed;top:18px;inset-inline:0;margin:0 auto;z-index:100002;box-sizing:border-box;width:min(420px,calc(100% - 28px));display:flex;align-items:flex-start;gap:12px;padding:14px 16px;background:rgba(10,26,17,.94);color:#F5F2E9;border:1px solid rgba(214,163,74,.55);border-radius:16px;box-shadow:0 12px 36px rgba(0,0,0,.4);font-family:Cairo,system-ui,sans-serif;opacity:0;transform:translateY(-18px);pointer-events:none;transition:opacity .45s,transform .45s}
+#gm.on{opacity:1;transform:none;pointer-events:auto}
+#gm .gi{flex:none;width:36px;height:36px;border-radius:50%;background:rgba(214,163,74,.2);display:flex;align-items:center;justify-content:center;font-size:18px}
+#gm .gi svg{width:22px!important;height:22px!important;min-width:0!important;max-width:22px!important;position:static!important;transform:none!important}
+#gm .gi path{stroke-width:2!important}
+#gm .gt{flex:1;min-width:0;text-align:start}
+#gm .gh{font-size:12px;font-weight:700;color:#D6A34A;letter-spacing:.04em}
+#gm .gn{font-size:16px;font-weight:800;color:#fff;line-height:1.35;margin:1px 0 2px;overflow-wrap:anywhere}
+#gm .gs{font-size:13px;color:#cfc8ae;line-height:1.45}
+#gm .gx{flex:none;background:none;border:none;color:#cfc8ae;font-size:20px;line-height:1;cursor:pointer;padding:0 2px;min-height:0}
+@media print{#gm{display:none!important}}
+@media(prefers-reduced-motion:reduce){#gm{transition:none}}
 </style></head><body>
+<div id="gm" role="status" aria-live="polite"><div class="gi"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="display:block;color:#D6A34A;overflow:visible"><path d="M11 23 Q12.6 15 12 9" fill="none" stroke="#b08a5a" stroke-width="2" stroke-linecap="round"/><g fill="currentColor"><path d="M12 9C9 3 3 4 1.5 8.5C5.5 6.5 9 7.5 12 9Z"/><path d="M12 9C15 3 21 4 22.5 8.5C18.5 6.5 15 7.5 12 9Z"/><path d="M12 9C10 2 6 1 4 2.5C7 3 9.5 5.5 12 9Z"/><path d="M12 9C14 2 18 1 20 2.5C17 3 14.5 5.5 12 9Z"/><path d="M12 9C11 5 12 2 12 1C13 3 13 6 12 9Z"/></g></svg></div><div class="gt"><div class="gh" id="gmh"></div><div class="gn" id="gmn"></div><div class="gs" id="gms"></div></div><button class="gx" id="gmx" type="button" aria-label="Close">×</button></div>
 <div id="lang" role="dialog" aria-modal="true" aria-label="Language selection / اختيار اللغة"><div class="lc"><div class="lht" id="lht">اختر لغتك</div><div class="lhs" id="lhs">Choose your language</div><div class="lgr" id="lgr"></div></div></div>
 <div id="wel" role="dialog" aria-label="شاشة الترحيب"><div class="wbg" id="wbg"></div><div class="wtn"></div><button id="wlng" type="button" aria-label="Change language / تغيير اللغة"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c3.2 3.7 3.2 14.3 0 18"/><path d="M12 3c-3.2 3.7-3.2 14.3 0 18"/></svg></button><div class="wc"><div class="ey" id="wey">نظام إدارة ومتابعة المزرعة</div><h2>مزرعة الدكتور أحمد رشاد</h2><div class="en">Dr. Ahmed Rashad's Agricultural Estate</div><p class="ds" id="wds">نظرة شاملة على الفدادين والنخيل وشبكة الري وبيانات الزراعة والحصر، في مكان واحد.</p><div class="ks" id="wks"></div><button id="wgo" type="button">دخول لوحة القيادة</button><button id="wmp" type="button">أو افتح الخريطة مباشرة</button><div class="ft" id="wft">🔒 نسخة للعرض فقط</div></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="pm" viewBox="0 0 24 24"><path d="M11 23 Q12.6 15 12 9" fill="none" stroke-width="2" stroke-linecap="round" style="stroke:var(--trunk,#8d6e63)"/><g fill="currentColor"><path d="M12 9C9 3 3 4 1.5 8.5C5.5 6.5 9 7.5 12 9Z"/><path d="M12 9C15 3 21 4 22.5 8.5C18.5 6.5 15 7.5 12 9Z"/><path d="M12 9C10 2 6 1 4 2.5C7 3 9.5 5.5 12 9Z"/><path d="M12 9C14 2 18 1 20 2.5C17 3 14.5 5.5 12 9Z"/><path d="M12 9C11 5 12 2 12 1C13 3 13 6 12 9Z"/></g></symbol></defs></svg>
@@ -458,6 +472,7 @@ draw();
 (function(){
 const W=document.getElementById('wel');if(!W)return;
 const RTL={ar:1,ur:1};
+const GR={"ar": ["أهلاً وسهلاً", "مزرعة الدكتور أحمد رشاد", "بيانات مزرعتك جاهزة للاستعراض."], "en": ["Welcome", "Dr. Ahmed Rashad's Agricultural Estate", "Your farm data is ready to explore."], "fr": ["Bienvenue", "Domaine agricole du Dr Ahmed Rashad", "Les données de votre ferme sont prêtes à être consultées."], "es": ["Bienvenido", "Finca agrícola del Dr. Ahmed Rashad", "Los datos de tu finca están listos para explorar."], "de": ["Willkommen", "Landgut von Dr. Ahmed Rashad", "Die Daten Ihrer Farm stehen zur Ansicht bereit."], "it": ["Benvenuto", "Tenuta agricola del Dr. Ahmed Rashad", "I dati della tua fattoria sono pronti da esplorare."], "tr": ["Hoş geldiniz", "Dr. Ahmed Rashad Tarım Çiftliği", "Çiftlik verileriniz incelemeye hazır."], "ru": ["Добро пожаловать", "Сельскохозяйственное имение доктора Ахмеда Рашада", "Данные вашей фермы готовы к просмотру."], "zh": ["欢迎", "艾哈迈德·拉沙德博士农庄", "您的农场数据已准备就绪。"], "hi": ["स्वागत है", "डॉ. अहमद रशाद की कृषि एस्टेट", "आपके फ़ार्म का डेटा देखने के लिए तैयार है।"], "bn": ["স্বাগতম", "ড. আহমেদ রশাদের কৃষি খামার", "আপনার খামারের তথ্য দেখার জন্য প্রস্তুত।"], "ur": ["خوش آمدید", "ڈاکٹر احمد رشاد کی زرعی اسٹیٹ", "آپ کے فارم کا ڈیٹا دیکھنے کے لیے تیار ہے۔"]};
 const T={
 ar:{lt:'اختر لغتك',lh:'Choose your language',ey:'نظام إدارة ومتابعة المزرعة',ds:'نظرة شاملة على الفدادين والنخيل وشبكة الري وبيانات الزراعة والحصر، في مكان واحد.',k1:'موقع',k2:'إجمالي الجور',k3:'جور مزروعة',k4:'اكتمال الحصر',go:'دخول لوحة القيادة',mp:'أو افتح الخريطة مباشرة',ro:'نسخة للعرض فقط'},
 en:{lt:'Choose your language',lh:'You can change it later',ey:'Farm management & tracking system',ds:'A complete view of the feddans, palms, irrigation network, and planting and inventory data, all in one place.',k1:'Sites',k2:'Total holes',k3:'Planted holes',k4:'Inventory complete',go:'Enter the dashboard',mp:'or open the map directly',ro:'View-only copy'},
@@ -479,7 +494,7 @@ if(stored&&T[stored])cur=stored;
 function dgt(x){x=String(x);if(cur==='ar')x=x.replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]).replace(/,/g,'٬');return x}
 function fillK(){try{const S=stats(),t=T[cur],fm=n=>dgt(n.toLocaleString('en-US'));document.getElementById('wks').innerHTML=[[fm(S.n),t.k1],[fm(S.holes),t.k2],[fm(S.pl),t.k3],[dgt(S.pct.toFixed(0))+(cur==='ar'?'٪':'%'),t.k4]].map(a=>'<div><b>'+a[0]+'</b><span>'+a[1]+'</span></div>').join('')}catch(e){const k=document.getElementById('wks');if(k)k.style.display='none'}}
 function apply(){const t=T[cur];document.documentElement.lang=cur;document.documentElement.dir=RTL[cur]?'rtl':'ltr';
- document.getElementById('wey').textContent=t.ey;document.getElementById('wds').textContent=t.ds;
+ document.getElementById('wey').textContent=t.ey;{const h=W.querySelector('h2'),e=W.querySelector('.en');if(h)h.textContent=(GR[cur]||GR.en)[1];if(e)e.style.display=(cur==='en')?'none':''}document.getElementById('wds').textContent=t.ds;
  document.getElementById('wgo').textContent=t.go;document.getElementById('wmp').textContent=t.mp;
  document.getElementById('wft').textContent='🔒 '+t.ro;W.setAttribute('aria-label',t.ey);
  document.getElementById('lht').textContent=t.lt;document.getElementById('lhs').textContent=t.lh;fillK()}
@@ -489,7 +504,12 @@ LANGS.forEach(l=>{const b=document.createElement('button');b.type='button';b.cla
 if(stored)L.classList.add('out');
 document.getElementById('wlng').onclick=()=>L.classList.remove('out');
 function bg(){const sv=document.getElementById('svg'),b=document.getElementById('wbg');if(sv&&b&&!b.firstChild){const c=sv.cloneNode(true);c.removeAttribute('id');c.setAttribute('preserveAspectRatio','xMidYMid slice');c.setAttribute('width','100%');c.setAttribute('height','100%');b.appendChild(c)}}
-function close(){W.classList.add('out');setTimeout(()=>W.remove(),700)}
+let gmT=null;
+function greet(){const g=GR[cur]||GR.en,b=document.getElementById('gm');if(!b)return;b.setAttribute('dir',RTL[cur]?'rtl':'ltr');b.setAttribute('lang',cur);
+ document.getElementById('gmh').textContent=g[0];document.getElementById('gmn').textContent=g[1];document.getElementById('gms').textContent=g[2];
+ setTimeout(()=>b.classList.add('on'),450);clearTimeout(gmT);gmT=setTimeout(()=>b.classList.remove('on'),7500)}
+document.getElementById('gmx').onclick=()=>{clearTimeout(gmT);document.getElementById('gm').classList.remove('on')};
+function close(){W.classList.add('out');setTimeout(()=>W.remove(),700);greet()}
 document.getElementById('wgo').onclick=close;
 document.getElementById('wmp').onclick=()=>{try{closeCC()}catch(e){}close()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!L.classList.contains('out')){hideL();return}if(document.getElementById('wel'))close()}});
