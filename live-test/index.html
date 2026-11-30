@@ -856,7 +856,7 @@ window.__match=function(r,q){var qa=window.__latQ(q).trim();return (r.k+r.src).i
 </script>
 <script id="liveloc">/* LIVE-LOCATION v1 */
 (function(){
-var CAL={pins:[/*{k:'أ-1',lat:0,lon:0}*/]};
+var CAL={pins:[{k:'ت-9',lat:26.823800,lon:28.164433}]}; // real WhatsApp pin from Ziad, standing in ت-9 (Nov 30 2026)
 var LTS='أبتثجحخدذرزس',LAT2='ABCDEFGHIJKL';
 var S={
 ar:{btn:'موقعي',stop:'إيقاف',search:'جارٍ تحديد موقعك…',pend:'تحديد الموقع على الفدادين غير مُعايَر بعد',den:'تم رفض إذن الموقع. فعّله من إعدادات المتصفح ثم أعد المحاولة.',una:'المتصفح أو الاتصال لا يدعم تحديد الموقع (يلزم رابط https).',tmo:'تعذّر الحصول على إشارة GPS. اخرج لمكان مفتوح وأعد المحاولة.',inn:'أنت الآن في {c}',near:'أنت قرب حدود {c}',out:'أنت خارج حدود المزرعة',low:'إشارة GPS ضعيفة (±{m} م). الفدان تقريبي',bad:'إشارة GPS ضعيفة جدًا (±{m} م). اخرج لمكان مفتوح',acc:'الدقة ±{m} م',nr:'الأقرب: {c}'},
@@ -999,7 +999,7 @@ btn.onclick=function(){on?stop():start()};
 var od=window.draw;if(typeof od==='function'){window.draw=draw=function(){od.apply(this,arguments);drawSketch()}}
 window.addEventListener('i18n',function(){lab();if(last)render()});
 calibrate(CAL.pins);lab();
-window.__loc={last:function(){return last},cellOk:function(k){return !!findCell(String(k).replace(/^([A-La-l])-/,function(_,c){return LET[LAT2.indexOf(c.toUpperCase())]+'-'}))},setCal:function(p){calibrate(p);if(last)render()},fix:function(lat,lon,acc){fix({coords:{latitude:lat,longitude:lon,accuracy:acc}})},hasCal:function(){return !!M},fromSketch:function(x,y){return fromSketch(x,y)}};
+window.__loc={basePins:function(){return CAL.pins},last:function(){return last},cellOk:function(k){return !!findCell(String(k).replace(/^([A-La-l])-/,function(_,c){return LET[LAT2.indexOf(c.toUpperCase())]+'-'}))},setCal:function(p){calibrate(p);if(last)render()},fix:function(lat,lon,acc){fix({coords:{latitude:lat,longitude:lon,accuracy:acc}})},hasCal:function(){return !!M},fromSketch:function(x,y){return fromSketch(x,y)}};
 })();
 </script>
 <script id="liveloc-preview">
@@ -1012,6 +1012,7 @@ var box=document.createElement('div');box.id='lcbox';
 box.style.cssText='position:fixed;z-index:99999;left:10px;bottom:14px;background:rgba(18,28,22,.95);color:#f4ecd2;border:1px solid #D6A34A;border-radius:12px;padding:8px 10px;font:13px system-ui,sans-serif;max-width:60vw';
 document.body.appendChild(box);
 var open=false;
+function allp(){var ks=pins.map(function(x){return x.k});return window.__loc.basePins().filter(function(b){return ks.indexOf(b.k)<0}).concat(pins)}
 var show=/[?&]calibrate=1/.test(location.search);
 function paint(){paint0();box.style.display=show?'':'none'}
 function paint0(){
@@ -1030,11 +1031,11 @@ function paint0(){
     if(!info){document.getElementById('lcm').textContent=tx('اضغط «موقعي» وانتظر إشارة GPS أولًا','Press My location and wait for a GPS fix first');return}
     if(info.acc>30){document.getElementById('lcm').textContent=tx('الإشارة ضعيفة (±'+Math.round(info.acc)+' م). انتظر دقة أقل من 30 م','Weak signal (±'+Math.round(info.acc)+' m). Wait for better than 30 m');return}
     if(!window.__loc.cellOk(k)){document.getElementById('lcm').textContent=tx('رقم الفدان غير معروف','Unknown feddan code');return}
-    pins=pins.filter(function(p){return p.k!==k});pins.push({k:k,lat:info.lat,lon:info.lon,acc:info.acc});localStorage.setItem(K,JSON.stringify(pins));window.__loc.setCal(pins);open=false;paint()};
-  document.getElementById('lcc').onclick=function(){pins=[];localStorage.removeItem(K);window.__loc.setCal([]);paint()};
+    pins=pins.filter(function(p){return p.k!==k});pins.push({k:k,lat:info.lat,lon:info.lon,acc:info.acc});localStorage.setItem(K,JSON.stringify(pins));window.__loc.setCal(allp());open=false;paint()};
+  document.getElementById('lcc').onclick=function(){pins=[];localStorage.removeItem(K);window.__loc.setCal(allp());paint()};
 }
 window.__lcShow=function(){show=!show;open=show;paint()};
-window.addEventListener('i18n',paint);paint();window.__loc.setCal(pins);
+window.addEventListener('i18n',paint);paint();window.__loc.setCal(allp());
 })();
 
 (function(){

@@ -720,7 +720,7 @@ function dash(bd){bd.innerHTML=(cfg.boundary&&cfg.confirmed?'':NOBD)+'<div class
  $('#nd').onclick=()=>{const b=best();if(!b){$('#ns').innerHTML='<div class="wr">لا يوجد مشهد بسحب ≤ '+cfg.cloud+'%.</div>';return}$('#ns').innerHTML='<div class="nt">جارٍ الحساب...</div>';ndviStats(b.date).then(s=>{$('#ns').innerHTML='<div class="cd2"><h2 style="margin-top:0">NDVI بتاريخ '+b.date+'</h2>المتوسط <b>'+s.mean.toFixed(3)+'</b> · الانحراف المعياري '+s.stDev.toFixed(3)+' · الأدنى '+s.min.toFixed(2)+' · الأعلى '+s.max.toFixed(2)+' · بكسلات صالحة '+(s.sampleCount-(s.noDataCount||0))+'<div class="nt">NDVI مؤشر عام للغطاء الأخضر وليس تشخيصًا لصحة النخيل أو الري أو التسميد؛ ويتأثر بالتربة والموسم والسحب المتبقية.</div></div>'}).catch(e=>$('#ns').innerHTML='<div class="wr">'+msg(e)+'</div>')}}
 function setup(bd){bd.innerHTML=(cfg.boundary&&cfg.confirmed?'<div class="ok">✅ حدود مؤكدة'+(cfg.savedAt?' ('+cfg.savedAt.slice(0,10)+')':'')+'</div>':NOBD)+'<div class="wr">🔒 النسخة للزوار للعرض فقط. ما تحفظه هنا يُخزَّن على <b>هذا الجهاز/المتصفح فقط</b> ولا يغيّر بيانات المزرعة. لنشر الحدود لكل الزوار: اضغط «تصدير» وألصق الناتج في <code>window.SAT_CONFIG</code> داخل الملف.</div><div class="row"><input id="gs" placeholder="ابحث عن قرية أو معلم أو عنوان" style="flex:1;min-width:200px"><button class="btn" id="gb">بحث</button></div><div id="gr" class="nt"></div><div class="mp" id="mp"><div class="ld" id="ld">جارٍ تحميل الخريطة...</div></div><div class="nt" id="ar" style="margin:8px 0">ارسم حدود المزرعة بأداة المضلع (أعلى يسار الخريطة)، ثم عدّلها، ثم اضغط «تأكيد وحفظ».</div><div class="nt">الخريطة المرجعية (OpenStreetMap / Esri World Imagery) لتحديد الموقع فقط وليست صور Sentinel-2.</div><div class="row"><button class="btn" id="sv">✔ تأكيد وحفظ الحدود</button><button class="btn" id="dl">🗑️ حذف الحدود</button><button class="btn" id="ex">⬇️ تصدير GeoJSON</button><button class="btn" id="im">⬆️ استيراد GeoJSON</button></div><h2>اتصال الـ Backend والإعدادات</h2><div class="row"><input id="px" style="flex:1;min-width:240px" placeholder="رابط Worker مثل https://estate-satellite-proxy.xxx.workers.dev" value="'+esc2(cfg.proxy)+'"><button class="btn" id="ps">حفظ</button><button class="btn" id="pt">فحص الاتصال</button></div><div class="nt" id="pm"></div>';
  $('#ld').style.display='flex';lib().then(()=>{$('#ld').style.display='none';const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}),esri=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'Esri World Imagery (مرجعية)',maxZoom:19});
-  const m=L.map($('#mp'),{layers:[osm]}).setView([30,31],6);maps.s=m;L.control.layers({'خريطة OSM (مرجعية)':osm,'صور مرجعية Esri (ليست Sentinel)':esri}).addTo(m);const fg=L.featureGroup().addTo(m);maps.fg=fg;
+  const m=L.map($('#mp'),{layers:[osm]}).setView([30,31],6);maps.s=m;window.__lmaps=maps;L.control.layers({'خريطة OSM (مرجعية)':osm,'صور مرجعية Esri (ليست Sentinel)':esri}).addTo(m);const fg=L.featureGroup().addTo(m);maps.fg=fg;
   const set=g=>{fg.clearLayers();if(g){L.geoJSON(g).eachLayer(l=>fg.addLayer(l));m.fitBounds(fg.getBounds().pad(.3));upd()}};const upd=()=>{const ls=fg.getLayers();if(!ls.length){$('#ar').textContent='لا توجد حدود مرسومة.';return}const g=ls[0].toGeoJSON().geometry;$('#ar').innerHTML='المساحة المحسوبة: <b>'+(area(g)/10000).toFixed(2)+' هكتار</b> ≈ <b>'+(area(g)/4200.83).toFixed(1)+' فدان</b> (تقريب جيوديسي).'};
   if(geom())set(cfg.boundary.geometry?cfg.boundary:{type:'Feature',geometry:cfg.boundary});
   m.addControl(new L.Control.Draw({draw:{polygon:{allowIntersection:false,showArea:true},polyline:false,rectangle:false,circle:false,marker:false,circlemarker:false},edit:{featureGroup:fg}}));
@@ -741,7 +741,7 @@ function arch(bd){bd.innerHTML=(cfg.boundary?'':NOBD)+'<div class="cd2"><div cla
 window.openView=function(d){window._V=d;if(!el)openSat();show('view')};
 function view(bd){const g=geom();if(!g){bd.innerHTML=NOBD;return}const dsel=days.map(x=>'<option '+(x.date===window._V?'selected':'')+'>'+x.date+'</option>').join('')||'<option>'+(window._V||'')+'</option>';
  bd.innerHTML='<div class="row"><select id="vd">'+dsel+'</select><select id="vl"><option value="truecolor">لون حقيقي (B04/B03/B02)</option><option value="falsecolor">لون كاذب (B08/B04/B03)</option><option value="ndvi">NDVI (B08,B04)</option></select><label>الشفافية <input type="range" id="vo" min="20" max="100" value="100"></label><button class="btn" id="vb">🔍 عرض</button><button class="btn" id="vf">⛶ ملء الشاشة</button></div><div class="mp" id="mp"><div class="ld" id="ld">جارٍ تحميل الصورة...</div></div><div id="vi" class="nt"></div><div id="vg"></div><div class="nt">حدود الفدادين الجغرافية غير متوفرة؛ الشبكة 12×20 تخطيطية ولا تُعرض فوق الصورة. (سير عمل رسم/استيراد حدود الفدادين: مرحلة لاحقة.)</div>'+info();
- lib().then(()=>{const m=L.map($('#mp'),{layers:[L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap (مرجعية)',opacity:.6})]});maps.v=m;const bl=L.geoJSON(cfg.boundary,{style:{color:'#D6A34A',weight:3,fillOpacity:0}}).addTo(m);m.fitBounds(bl.getBounds().pad(.15));let ov=null;
+ lib().then(()=>{const m=L.map($('#mp'),{layers:[L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap (مرجعية)',opacity:.6})]});maps.v=m;window.__lmaps=maps;const bl=L.geoJSON(cfg.boundary,{style:{color:'#D6A34A',weight:3,fillOpacity:0}}).addTo(m);m.fitBounds(bl.getBounds().pad(.15));let ov=null;
   $('#vf').onclick=()=>$('#mp').requestFullscreen&&$('#mp').requestFullscreen();
   $('#vo').oninput=()=>{if(ov)ov.setOpacity($('#vo').value/100)};
   const go=()=>{const d=$('#vd').value,l=$('#vl').value;if(!d){$('#vi').innerHTML='<div class="wr">اختر تاريخًا من الأرشيف أولًا.</div>';return}$('#ld').style.display='flex';renderImg(l,d).then(u=>{if(ov)m.removeLayer(ov);const b=pad(bbox(geom()));ov=L.imageOverlay(u,[[b[1],b[0]],[b[3],b[2]]],{opacity:$('#vo').value/100}).addTo(m);bl.bringToFront();const o=days.find(x=>x.date===d);$('#vi').innerHTML='التاريخ: <b>'+d+'</b> · المصدر: Sentinel-2 L2A (Copernicus) · السحب (المشهد): <b>'+(o&&o.cloud!==null?o.cloud.toFixed(1)+'%':'غير معروفة')+'</b> · الدقة: 10 م · الطبقة: '+l+(o&&o.cloud>cfg.cloud?' <span class="tg" style="background:#c62828">جودة منخفضة (سحب مرتفعة)</span>':'');$('#vg').innerHTML=l==='ndvi'?'<div class="lgd">'+['#a0764c','#dcc78c','#ede673','#addb59','#66b347','#2e9438','#0d6126'].map(c=>'<i style="background:'+c+'"></i>').join('')+'</div><div class="nt">&lt;0.1 تربة/عمران · 0.2–0.3 غطاء ضعيف · &gt;0.6 غطاء أخضر كثيف. السحب والظلال مقنّعة (شفافة). NDVI ليس تشخيصًا.</div>':''}).catch(e=>$('#vi').innerHTML='<div class="wr">'+esc2(msg(e))+'</div>').finally(()=>$('#ld').style.display='none')};
@@ -852,6 +852,204 @@ window.__NT=function(S){
   return [f(T[0],[name]),f(T[1],[]),f(T[2],[0,nf(S.n),nf(S.dated)]),f(T[3],[0,nf(S.pl),nf(S.em),nf(S.holes)]),f(T[4],[0,list]),f(T[5],[0,nf(S.sv),S.pct.toFixed(1),nf(S.n-S.sv)]),f(T[6],[]),f(T[7],[name])]};
 window.__latQ=function(q){return String(q).replace(/^([a-lA-L])(?=-?\d)/,function(c){return LET.charAt(LAT.indexOf(c.toUpperCase()))})};
 window.__match=function(r,q){var qa=window.__latQ(q).trim();return (r.k+r.src).includes(qa)||(tr(r.k)+' '+tr(r.src)).toLowerCase().includes(String(q).toLowerCase())};
+})();
+</script>
+<script id="liveloc">/* LIVE-LOCATION v1 */
+(function(){
+var CAL={pins:[{k:'ت-9',lat:26.823800,lon:28.164433}]}; // real WhatsApp pin from Ziad, standing in ت-9 (Nov 30 2026)
+var LTS='أبتثجحخدذرزس',LAT2='ABCDEFGHIJKL';
+var S={
+ar:{btn:'موقعي',stop:'إيقاف',search:'جارٍ تحديد موقعك…',pend:'تحديد الموقع على الفدادين غير مُعايَر بعد',den:'تم رفض إذن الموقع. فعّله من إعدادات المتصفح ثم أعد المحاولة.',una:'المتصفح أو الاتصال لا يدعم تحديد الموقع (يلزم رابط https).',tmo:'تعذّر الحصول على إشارة GPS. اخرج لمكان مفتوح وأعد المحاولة.',inn:'أنت الآن في {c}',near:'أنت قرب حدود {c}',out:'أنت خارج حدود المزرعة',low:'إشارة GPS ضعيفة (±{m} م). الفدان تقريبي',bad:'إشارة GPS ضعيفة جدًا (±{m} م). اخرج لمكان مفتوح',acc:'الدقة ±{m} م',nr:'الأقرب: {c}'},
+en:{btn:'My location',stop:'Stop',search:'Finding your location…',pend:'Feddan positioning is not calibrated yet',den:'Location permission was denied. Enable it in your browser settings and try again.',una:'Location is not supported here (https is required).',tmo:'Could not get a GPS fix. Move to open sky and try again.',inn:'You are now in {c}',near:'You are near the edge of {c}',out:'You are outside the farm',low:'Weak GPS signal (±{m} m). Feddan is approximate',bad:'GPS signal too weak (±{m} m). Move to open sky',acc:'Accuracy ±{m} m',nr:'Nearest: {c}'},
+fr:{btn:'Ma position',stop:'Arrêter',search:'Localisation en cours…',pend:'Le positionnement par feddan n\'est pas encore calibré',den:'Autorisation de localisation refusée. Activez-la dans les réglages du navigateur et réessayez.',una:'La localisation n\'est pas prise en charge ici (https requis).',tmo:'Signal GPS introuvable. Allez à découvert et réessayez.',inn:'Vous êtes dans {c}',near:'Vous êtes près du bord de {c}',out:'Vous êtes hors de la ferme',low:'Signal GPS faible (±{m} m). Feddan approximatif',bad:'Signal GPS trop faible (±{m} m). Allez à découvert',acc:'Précision ±{m} m',nr:'Le plus proche : {c}'},
+es:{btn:'Mi ubicación',stop:'Detener',search:'Buscando tu ubicación…',pend:'La posición por feddan aún no está calibrada',den:'Permiso de ubicación denegado. Actívalo en los ajustes del navegador e inténtalo de nuevo.',una:'La ubicación no es compatible aquí (se requiere https).',tmo:'No se obtuvo señal GPS. Ve a un lugar abierto e inténtalo de nuevo.',inn:'Ahora estás en {c}',near:'Estás cerca del borde de {c}',out:'Estás fuera de la finca',low:'Señal GPS débil (±{m} m). El feddan es aproximado',bad:'Señal GPS demasiado débil (±{m} m). Ve a un lugar abierto',acc:'Precisión ±{m} m',nr:'Más cercano: {c}'},
+de:{btn:'Mein Standort',stop:'Stopp',search:'Standort wird ermittelt…',pend:'Die Feddan-Ortung ist noch nicht kalibriert',den:'Standortberechtigung verweigert. Aktivieren Sie sie in den Browsereinstellungen und versuchen Sie es erneut.',una:'Standort wird hier nicht unterstützt (https erforderlich).',tmo:'Kein GPS-Signal. Gehen Sie ins Freie und versuchen Sie es erneut.',inn:'Sie sind jetzt in {c}',near:'Sie sind nahe der Grenze von {c}',out:'Sie sind außerhalb der Farm',low:'Schwaches GPS-Signal (±{m} m). Feddan ungefähr',bad:'GPS-Signal zu schwach (±{m} m). Gehen Sie ins Freie',acc:'Genauigkeit ±{m} m',nr:'Am nächsten: {c}'},
+it:{btn:'La mia posizione',stop:'Ferma',search:'Ricerca della posizione…',pend:'Il posizionamento per feddan non è ancora calibrato',den:'Permesso di posizione negato. Attivalo nelle impostazioni del browser e riprova.',una:'La posizione non è supportata qui (serve https).',tmo:'Segnale GPS non trovato. Spostati all\'aperto e riprova.',inn:'Ora sei in {c}',near:'Sei vicino al bordo di {c}',out:'Sei fuori dall\'azienda',low:'Segnale GPS debole (±{m} m). Feddan approssimativo',bad:'Segnale GPS troppo debole (±{m} m). Spostati all\'aperto',acc:'Precisione ±{m} m',nr:'Più vicino: {c}'},
+tr:{btn:'Konumum',stop:'Durdur',search:'Konumunuz bulunuyor…',pend:'Feddan konumlandırma henüz kalibre edilmedi',den:'Konum izni reddedildi. Tarayıcı ayarlarından açıp tekrar deneyin.',una:'Konum burada desteklenmiyor (https gerekli).',tmo:'GPS sinyali alınamadı. Açık alana çıkıp tekrar deneyin.',inn:'Şu an {c} içindesiniz',near:'{c} sınırına yakınsınız',out:'Çiftliğin dışındasınız',low:'Zayıf GPS sinyali (±{m} m). Feddan yaklaşık',bad:'GPS sinyali çok zayıf (±{m} m). Açık alana çıkın',acc:'Doğruluk ±{m} m',nr:'En yakın: {c}'},
+ru:{btn:'Моё местоположение',stop:'Стоп',search:'Определяем местоположение…',pend:'Позиционирование по феддану ещё не откалибровано',den:'Доступ к геолокации запрещён. Включите его в настройках браузера и повторите.',una:'Геолокация здесь не поддерживается (нужен https).',tmo:'Не удалось получить сигнал GPS. Выйдите на открытое место и повторите.',inn:'Вы сейчас в {c}',near:'Вы рядом с границей {c}',out:'Вы за пределами фермы',low:'Слабый сигнал GPS (±{m} м). Феддан приблизительный',bad:'Сигнал GPS слишком слабый (±{m} м). Выйдите на открытое место',acc:'Точность ±{m} м',nr:'Ближайший: {c}'},
+zh:{btn:'我的位置',stop:'停止',search:'正在定位…',pend:'费丹定位尚未校准',den:'定位权限被拒绝。请在浏览器设置中开启后重试。',una:'此处不支持定位（需要 https）。',tmo:'无法获取 GPS 信号。请到开阔处重试。',inn:'您现在位于 {c}',near:'您在 {c} 的边缘附近',out:'您在农场范围之外',low:'GPS 信号较弱（±{m} 米），费丹为近似值',bad:'GPS 信号太弱（±{m} 米），请到开阔处',acc:'精度 ±{m} 米',nr:'最近：{c}'},
+hi:{btn:'मेरा स्थान',stop:'रोकें',search:'आपका स्थान खोजा जा रहा है…',pend:'फ़ेडन पोज़िशनिंग अभी कैलिब्रेट नहीं हुई है',den:'स्थान की अनुमति अस्वीकृत। ब्राउज़र सेटिंग में चालू करके फिर कोशिश करें।',una:'यहाँ स्थान समर्थित नहीं है (https ज़रूरी है)।',tmo:'GPS सिग्नल नहीं मिला। खुली जगह जाकर फिर कोशिश करें।',inn:'आप अभी {c} में हैं',near:'आप {c} की सीमा के पास हैं',out:'आप फ़ार्म के बाहर हैं',low:'GPS सिग्नल कमज़ोर (±{m} मी)। फ़ेडन अनुमानित है',bad:'GPS सिग्नल बहुत कमज़ोर (±{m} मी)। खुली जगह जाएँ',acc:'सटीकता ±{m} मी',nr:'सबसे नज़दीक: {c}'},
+bn:{btn:'আমার অবস্থান',stop:'থামান',search:'আপনার অবস্থান খোঁজা হচ্ছে…',pend:'ফেদান অবস্থান এখনও ক্যালিব্রেট করা হয়নি',den:'অবস্থানের অনুমতি প্রত্যাখ্যাত। ব্রাউজার সেটিংসে চালু করে আবার চেষ্টা করুন।',una:'এখানে অবস্থান সমর্থিত নয় (https প্রয়োজন)।',tmo:'GPS সংকেত পাওয়া যায়নি। খোলা জায়গায় গিয়ে আবার চেষ্টা করুন।',inn:'আপনি এখন {c}-এ আছেন',near:'আপনি {c}-এর সীমার কাছে আছেন',out:'আপনি খামারের বাইরে আছেন',low:'GPS সংকেত দুর্বল (±{m} মি)। ফেদান আনুমানিক',bad:'GPS সংকেত খুব দুর্বল (±{m} মি)। খোলা জায়গায় যান',acc:'নির্ভুলতা ±{m} মি',nr:'সবচেয়ে কাছে: {c}'},
+ur:{btn:'میرا مقام',stop:'روکیں',search:'آپ کا مقام تلاش کیا جا رہا ہے…',pend:'فدان کی پوزیشننگ ابھی کیلیبریٹ نہیں ہوئی',den:'مقام کی اجازت مسترد ہو گئی۔ براؤزر کی سیٹنگز میں آن کر کے دوبارہ کوشش کریں۔',una:'یہاں مقام معاون نہیں ہے (https درکار ہے)۔',tmo:'GPS سگنل نہیں ملا۔ کھلی جگہ جا کر دوبارہ کوشش کریں۔',inn:'آپ اس وقت {c} میں ہیں',near:'آپ {c} کی حد کے قریب ہیں',out:'آپ فارم سے باہر ہیں',low:'کمزور GPS سگنل (±{m} م)۔ فدان تخمینی ہے',bad:'GPS سگنل بہت کمزور (±{m} م)۔ کھلی جگہ جائیں',acc:'درستگی ±{m} م',nr:'قریب ترین: {c}'}
+};
+function lg(){return window.__LG||'ar'}
+function T(k,a){var s=(S[lg()]||S.en)[k]||S.en[k];a=a||{};return s.replace(/\{(\w)\}/g,function(_,x){return a[x]})}
+function dcode(c){ // display code per language
+  if(lg()==='ar'||lg()==='ur')return c;
+  return c.replace(/^(.)/,function(ch){var i=LTS.indexOf(ch);return i<0?ch:LAT2[i]});
+}
+// ---- calibration ----
+// Survey frame: D[i][3] = the four corners of each feddan in a metric-proportional frame (x = east, y = south, north is up, ~35 deg off the sketch's up).
+// Default scale 0.69 m per unit (a feddan = 61x135 units = ~42x93 m ~ the 3,960 m2 the popup used to show). Pins refine scale/rotation.
+var M=null,S0=0.69;
+function Q(d){return d[3]}
+function qc(d){var q=Q(d);return{x:(q[0][0]+q[1][0]+q[2][0]+q[3][0])/4,y:(q[0][1]+q[1][1]+q[2][1]+q[3][1])/4}}
+function cellLabel(d){return LET[11-LET.indexOf(d[1])]+'-'+d[2]}
+function findCell(k){for(var i=0;i<D.length;i++)if(cellLabel(D[i])===k)return D[i];return null}
+function calibrate(pins){
+  M=null;var pts=[];
+  (pins||[]).forEach(function(p){var d=findCell(String(p.k).replace(/^([A-La-l])-/,function(_,c){return LET[LAT2.indexOf(c.toUpperCase())]+'-'}));if(!d)return;var c=qc(d);pts.push({px:c.x,py:c.y,lat:p.lat,lon:p.lon})});
+  if(!pts.length)return;
+  var lat0=pts[0].lat,lon0=pts[0].lon,kx=Math.cos(lat0*Math.PI/180)*111320,ky=110574;
+  pts.forEach(function(p){p.E=(p.lon-lon0)*kx;p.N=(p.lat-lat0)*ky});
+  var A,mode;
+  if(pts.length===1){A={a:S0,b:0,c:0,d:-S0};mode=1}
+  else if(pts.length===2){
+    var p0=pts[0],p1=pts[1],dx=p1.px-p0.px,dy=p1.py-p0.py,dE=p1.E-p0.E,dN=p1.N-p0.N,l2=dx*dx+dy*dy;if(l2<1)return;
+    var ux=dx,uy=-dy,a2=(ux*dE+uy*dN)/l2,b2=(ux*dN-uy*dE)/l2;A={a:a2,b:b2,c:b2,d:-a2};mode=2}
+  else{
+    var n=pts.length,sx=0,sy=0,sE=0,sN=0;pts.forEach(function(p){sx+=p.px;sy+=p.py;sE+=p.E;sN+=p.N});
+    var mx=sx/n,my=sy/n,mE=sE/n,mN=sN/n,Sxx=0,Sxy=0,Syy=0,SxE=0,SyE=0,SxN=0,SyN=0;
+    pts.forEach(function(p){var x=p.px-mx,y=p.py-my,e=p.E-mE,nn=p.N-mN;Sxx+=x*x;Sxy+=x*y;Syy+=y*y;SxE+=x*e;SyE+=y*e;SxN+=x*nn;SyN+=y*nn});
+    var det=Sxx*Syy-Sxy*Sxy;if(Math.abs(det)<1e-6)return;
+    A={a:(SxE*Syy-SyE*Sxy)/det,b:(SyE*Sxx-SxE*Sxy)/det,c:(SxN*Syy-SyN*Sxy)/det,d:(SyN*Sxx-SxN*Sxy)/det};mode=3}
+  // translation: anchor on pin 1 (or centroid for 3+)
+  var cx=0,cy=0,cE=0,cN=0,k=mode===3?pts.length:1;for(var i=0;i<k;i++){cx+=pts[i].px;cy+=pts[i].py;cE+=pts[i].E;cN+=pts[i].N}
+  cx/=k;cy/=k;cE/=k;cN/=k;A.e=cE-(A.a*cx+A.b*cy);A.f=cN-(A.c*cx+A.d*cy);
+  var det2=A.a*A.d-A.b*A.c;if(!isFinite(det2)||Math.abs(det2)<1e-9)return;
+  M={A:A,I:{a:A.d/det2,b:-A.b/det2,c:-A.c/det2,d:A.a/det2},lat0:lat0,lon0:lon0,kx:kx,ky:ky,m:Math.sqrt(Math.abs(det2)),mode:mode};
+}
+function toSketch(lat,lon){var E=(lon-M.lon0)*M.kx-M.A.e,N=(lat-M.lat0)*M.ky-M.A.f;return{x:M.I.a*E+M.I.b*N,y:M.I.c*E+M.I.d*N}}
+function fromSketch(x,y){var A=M.A;return{lat:M.lat0+(A.c*x+A.d*y+A.f)/M.ky,lon:M.lon0+(A.a*x+A.b*y+A.e)/M.kx}}
+function segd(p,a,b){var vx=b[0]-a[0],vy=b[1]-a[1],t=((p.x-a[0])*vx+(p.y-a[1])*vy)/(vx*vx+vy*vy);t=Math.max(0,Math.min(1,t));return Math.hypot(p.x-a[0]-t*vx,p.y-a[1]-t*vy)}
+function inQ(p,q){var s=0;for(var i=0;i<4;i++){var a=q[i],b=q[(i+1)%4],c=(b[0]-a[0])*(p.y-a[1])-(b[1]-a[1])*(p.x-a[0]);if(c!==0){if(s&&(c>0)!==(s>0))return false;s=c}}return true}
+function locate(lat,lon,acc){
+  var s=toSketch(lat,lon),best=null,m=M.m;
+  D.forEach(function(d){var q=Q(d),ins=inQ(s,q),e=1e9;for(var i=0;i<4;i++)e=Math.min(e,segd(s,q[i],q[(i+1)%4]));
+    var dm=ins?0:e*m,em=ins?e*m:0;if(!best||dm<best.dm||(ins&&!best.inside))best={d:d,dm:dm,inside:ins,edge:em}});
+  var out=best.dm>Math.max(15,acc);
+  return{s:s,cell:best.d,out:out,inside:best.inside,edge:best.edge,dm:best.dm,near:!out&&(!best.inside||best.edge<acc)};
+}
+// position of a survey-frame point on the sketch (via the cell's own corners)
+function toPlot(r){
+  var q=Q(r.cell),p=P(r.cell),e1=[q[1][0]-q[0][0],q[1][1]-q[0][1]],e2=[q[3][0]-q[0][0],q[3][1]-q[0][1]],dx=r.s.x-q[0][0],dy=r.s.y-q[0][1],det=e1[0]*e2[1]-e1[1]*e2[0];
+  var u=(dx*e2[1]-dy*e2[0])/det,v=(e1[0]*dy-e1[1]*dx)/det;u=Math.max(-.4,Math.min(1.4,u));v=Math.max(-.4,Math.min(1.4,v));
+  return{x:p[0][0]+u*(p[1][0]-p[0][0]),y:p[0][1]+v*(p[3][1]-p[0][1])}
+}
+// ---- UI ----
+var css=document.createElement('style');css.textContent=
+'#lochud{position:fixed;z-index:99999;left:50%;bottom:76px;transform:translateX(-50%);max-width:92vw;background:rgba(18,28,22,.94);color:#f4ecd2;border:1px solid #D6A34A;border-radius:14px;padding:8px 14px;font:600 15px/1.4 system-ui,sans-serif;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.35);display:none}'+
+'#lochud small{display:block;font-weight:400;font-size:12px;opacity:.8}'+
+'#lochud.w{border-color:#e0a030}#lochud.e{border-color:#d9534f}'+
+'#locbtn{position:fixed;z-index:99999;right:12px;bottom:14px;background:#1f6f4a;color:#fff;border:2px solid #D6A34A;border-radius:24px;padding:10px 16px;font:600 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.4)}'+
+'#locbtn.on{background:#a33}'+
+'.lpd{fill:#2f8cff;stroke:#fff;stroke-width:3}.lpr{fill:#2f8cff;opacity:.35;transform-box:fill-box;transform-origin:center;animation:lpp 1.8s ease-out infinite}.lpa{fill:#2f8cff;fill-opacity:.12;stroke:#2f8cff;stroke-width:1.5;stroke-dasharray:5 4}'+
+'@keyframes lpp{0%{transform:scale(1);opacity:.5}100%{transform:scale(3.2);opacity:0}}'+
+'.lpdiv{position:relative;width:22px;height:22px}.lpdiv i{position:absolute;inset:0;border-radius:50%;background:#2f8cff;border:3px solid #fff;box-shadow:0 0 6px rgba(0,0,0,.5)}.lpdiv b{position:absolute;inset:0;border-radius:50%;background:#2f8cff;opacity:.4;animation:lpd 1.8s ease-out infinite}'+
+'@keyframes lpd{0%{transform:scale(1);opacity:.5}100%{transform:scale(3);opacity:0}}'+
+'@media(prefers-reduced-motion:reduce){.lpr,.lpdiv b{animation:none}}';
+document.head.appendChild(css);
+var hud=document.createElement('div');hud.id='lochud';hud.setAttribute('role','status');hud.setAttribute('aria-live','polite');document.body.appendChild(hud);
+var btn=document.createElement('button');btn.id='locbtn';btn.type='button';document.body.appendChild(btn);
+var wid=null,last=null,on=false,lmark=null,lcirc=null;
+function say(h,cls){hud.className=cls||'';hud.innerHTML=h;hud.style.display=h?'block':'none'}
+function lab(){btn.textContent='📍 '+(on?T('stop'):T('btn'));btn.className=on?'on':''}
+function esc(x){return String(x).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function render(){
+  lab();if(!on&&!last){return}
+  if(!last){return}
+  var f=last;
+  if(!M){say(esc(T('pend')),'w');return}
+  var m=Math.round(f.acc),h,cls='';
+  var r=locate(f.lat,f.lon,f.acc);f.r=r;
+  var cH='<bdi style="white-space:nowrap">'+esc(dcode(code(r.cell)))+'</bdi>',c='@@C@@';
+  if(f.acc>80){h=esc(T('bad',{m:m}));cls='e';}
+  else if(r.out){h=esc(T('out'));cls='w'}
+  else if(f.acc>30){h=esc(T('nr',{c:c}))+'<small>'+esc(T('low',{m:m}))+'</small>';cls='w'}
+  else if(r.near){h=esc(T('inn',{c:c}))+'<small>'+esc(T('near',{c:c}))+' · '+esc(T('acc',{m:m}))+'</small>'}
+  else h=esc(T('inn',{c:c}))+'<small>'+esc(T('acc',{m:m}))+'</small>';
+  say('<span dir="auto">'+h.split('@@C@@').join(cH)+'</span>',cls);
+  drawSketch();drawLeaflet();
+}
+function drawSketch(){
+  var sv=document.getElementById('svg');if(!sv||!last||!M||!last.r)return;
+  [].forEach.call(sv.querySelectorAll('.lpg'),function(e){e.remove()});
+  if(last.acc>80||last.r.out)return;
+  var N='http://www.w3.org/2000/svg',g=document.createElementNS(N,'g');g.setAttribute('class','lpg');
+  var s=toPlot(last.r),rm=last.acc/M.m;
+  var ca=document.createElementNS(N,'ellipse');ca.setAttribute('class','lpa');ca.setAttribute('cx',s.x);ca.setAttribute('cy',s.y);ca.setAttribute('rx',rm);ca.setAttribute('ry',rm*130/135);g.appendChild(ca);
+  var pr=document.createElementNS(N,'circle');pr.setAttribute('class','lpr');pr.setAttribute('cx',s.x);pr.setAttribute('cy',s.y);pr.setAttribute('r',16);g.appendChild(pr);
+  var dd=document.createElementNS(N,'circle');dd.setAttribute('class','lpd');dd.setAttribute('cx',s.x);dd.setAttribute('cy',s.y);dd.setAttribute('r',11);g.appendChild(dd);
+  sv.appendChild(g);
+  if(!last.shown&&!last.r.out){last.shown=1;try{dd.scrollIntoView({block:'center',inline:'center',behavior:'smooth'})}catch(e){}}
+}
+function drawLeaflet(){
+  var mm=window.__lmaps;if(!mm||!last||!window.L)return;
+  [mm.s,mm.v].forEach(function(m){if(!m||!m._container||!document.body.contains(m._container))return;
+    var key='__loc'+(m===mm.s?'s':'v');var o=m[key];if(o){m.removeLayer(o.a);m.removeLayer(o.m)}
+    var ll=[last.lat,last.lon];
+    var a=L.circle(ll,{radius:last.acc,color:'#2f8cff',weight:1,fillOpacity:.12,interactive:false}).addTo(m);
+    var mk=L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="lpdiv"><b></b><i></i></div>',iconSize:[22,22],iconAnchor:[11,11]}),interactive:false,keyboard:false}).addTo(m);
+    m[key]={a:a,m:mk}})
+}
+function fix(p){var sh=last&&last.shown;last={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy||999,shown:sh};render()}
+function err(e){on=false;if(wid!=null){navigator.geolocation.clearWatch(wid);wid=null}lab();
+  var k=e&&e.code===1?'den':(e&&e.code===3?'tmo':'una');if(e&&e.code===2)k='tmo';say(esc(T(k)),'e')}
+function start(){
+  if(!navigator.geolocation||!window.isSecureContext&&location.hostname!=='localhost'){say(esc(T('una')),'e');return}
+  if(!M){last=last||null;}
+  on=true;lab();say(esc(T('search')));
+  wid=navigator.geolocation.watchPosition(fix,err,{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
+}
+function stop(){on=false;if(wid!=null)navigator.geolocation.clearWatch(wid);wid=null;last=null;say('');
+  var sv=document.getElementById('svg');if(sv)[].forEach.call(sv.querySelectorAll('.lpg'),function(e){e.remove()});
+  var mm=window.__lmaps||{};[mm.s,mm.v].forEach(function(m){if(!m)return;['__locs','__locv'].forEach(function(k){if(m[k]){m.removeLayer(m[k].a);m.removeLayer(m[k].m);m[k]=null}})});lab()}
+btn.onclick=function(){on?stop():start()};
+// keep marker after the sketch redraws
+var od=window.draw;if(typeof od==='function'){window.draw=draw=function(){od.apply(this,arguments);drawSketch()}}
+window.addEventListener('i18n',function(){lab();if(last)render()});
+calibrate(CAL.pins);lab();
+window.__loc={basePins:function(){return CAL.pins},last:function(){return last},cellOk:function(k){return !!findCell(String(k).replace(/^([A-La-l])-/,function(_,c){return LET[LAT2.indexOf(c.toUpperCase())]+'-'}))},setCal:function(p){calibrate(p);if(last)render()},fix:function(lat,lon,acc){fix({coords:{latitude:lat,longitude:lon,accuracy:acc}})},hasCal:function(){return !!M},fromSketch:function(x,y){return fromSketch(x,y)}};
+})();
+</script>
+<script id="liveloc-preview">
+// ---- PREVIEW ONLY: temporary calibration by standing in a known feddan ----
+(function(){
+var K='liveloc_preview_pins',pins=[];try{pins=JSON.parse(localStorage.getItem(K)||'[]')}catch(e){}
+var ar=function(){return (window.__LG||'ar')==='ar'||window.__LG==='ur'};
+var tx=function(a,e){return ar()?a:e};
+var box=document.createElement('div');box.id='lcbox';
+box.style.cssText='position:fixed;z-index:99999;left:10px;bottom:14px;background:rgba(18,28,22,.95);color:#f4ecd2;border:1px solid #D6A34A;border-radius:12px;padding:8px 10px;font:13px system-ui,sans-serif;max-width:60vw';
+document.body.appendChild(box);
+var open=false;
+function allp(){var ks=pins.map(function(x){return x.k});return window.__loc.basePins().filter(function(b){return ks.indexOf(b.k)<0}).concat(pins)}
+var show=/[?&]calibrate=1/.test(location.search);
+function paint(){paint0();box.style.display=show?'':'none'}
+function paint0(){
+  if(!open){box.style.cssText='position:fixed;z-index:99999;left:10px;bottom:14px;background:rgba(18,28,22,.95);color:#f4ecd2;border:1px solid #D6A34A;border-radius:22px;padding:8px 12px;font:600 13px system-ui,sans-serif;cursor:pointer';box.innerHTML='⚙️ '+tx('معايرة','Calibrate')+(pins.length?' ('+pins.length+')':'');box.onclick=function(){open=true;paint()};return}
+  box.style.cssText='position:fixed;z-index:99999;left:10px;bottom:14px;background:rgba(18,28,22,.96);color:#f4ecd2;border:1px solid #D6A34A;border-radius:12px;padding:8px 10px;font:13px system-ui,sans-serif;width:min(300px,calc(100vw - 80px))';box.onclick=null;
+  box.innerHTML='<div style="text-align:end"><button id="lcx" style="border:0;background:none;color:#f4ecd2;font-size:18px;cursor:pointer">✕</button></div>'+'<div style="font-weight:700;margin-bottom:4px">'+tx('تجربة: معايرة مؤقتة','Temporary calibration')+'</div>'+
+  '<div style="opacity:.8;margin-bottom:4px">'+tx('قف في منتصف فدان معروف، اكتب رقمه، واضغط الزر.','Stand in the middle of a known feddan, type its code, press the button.')+'</div>'+
+  '<input id="lck" placeholder="'+tx('مثال: ث-11','e.g. D-11')+'" style="width:80px;padding:4px;border-radius:6px;border:1px solid #888"> '+
+  '<button id="lcs" style="padding:5px 8px;border-radius:8px;background:#D6A34A;border:0;font-weight:700">'+tx('اعتبر مكاني هنا هو هذا الفدان','Set my spot as this feddan')+'</button> '+
+  '<button id="lcc" style="padding:5px 8px;border-radius:8px">'+tx('مسح','Clear')+'</button>'+
+  '<div id="lcm" style="margin-top:4px;opacity:.9">'+tx('نقاط المعايرة: ','Calibration pins: ')+pins.length+(pins.length?' ('+pins.map(function(p){return p.k}).join(', ')+')':'')+'</div>';
+  document.getElementById('lcx').onclick=function(e){e.stopPropagation();open=false;paint()};
+  document.getElementById('lcs').onclick=function(ev){
+    if(ev&&ev.stopPropagation)ev.stopPropagation();var k=document.getElementById('lck').value.trim().replace(/[\u0660-\u0669]/g,function(c){return c.charCodeAt(0)-1632});
+    var info=window.__loc.last();
+    if(!info){document.getElementById('lcm').textContent=tx('اضغط «موقعي» وانتظر إشارة GPS أولًا','Press My location and wait for a GPS fix first');return}
+    if(info.acc>30){document.getElementById('lcm').textContent=tx('الإشارة ضعيفة (±'+Math.round(info.acc)+' م). انتظر دقة أقل من 30 م','Weak signal (±'+Math.round(info.acc)+' m). Wait for better than 30 m');return}
+    if(!window.__loc.cellOk(k)){document.getElementById('lcm').textContent=tx('رقم الفدان غير معروف','Unknown feddan code');return}
+    pins=pins.filter(function(p){return p.k!==k});pins.push({k:k,lat:info.lat,lon:info.lon,acc:info.acc});localStorage.setItem(K,JSON.stringify(pins));window.__loc.setCal(allp());open=false;paint()};
+  document.getElementById('lcc').onclick=function(){pins=[];localStorage.removeItem(K);window.__loc.setCal(allp());paint()};
+}
+window.__lcShow=function(){show=!show;open=show;paint()};
+window.addEventListener('i18n',paint);paint();window.__loc.setCal(allp());
+})();
+
+(function(){
+var st=document.createElement('style');st.textContent='#locbtn{width:48px;height:48px;padding:0!important;border-radius:50%!important;font-size:22px!important;line-height:44px;text-align:center;right:10px!important;bottom:14px!important}#locbtn span{display:none}#lochud{bottom:72px!important;font-size:14px!important;padding:6px 12px!important;max-width:86vw!important;background:rgba(18,28,22,.88)!important}#lochud small{font-size:11px!important}';document.head.appendChild(st);
+var b=document.getElementById('locbtn');
+function relabel(){var on=b.classList.contains('on');b.textContent=on?'\u23f9':'\ud83d\udccd';b.setAttribute('aria-label',on?'Stop':'My location');b.title=on?'Stop':'My location'}
+new MutationObserver(function(){if(b.textContent.length>3)relabel()}).observe(b,{childList:true,characterData:true,subtree:true,attributes:true});relabel();
+})();
+
+(function(){
+var b=document.getElementById('locbtn'),t=null,lp=false;
+b.addEventListener('pointerdown',function(){lp=false;t=setTimeout(function(){lp=true;window.__lcShow&&window.__lcShow()},900)});
+['pointerup','pointerleave','pointercancel'].forEach(function(e){b.addEventListener(e,function(){clearTimeout(t)})});
+b.addEventListener('click',function(e){if(lp){e.stopImmediatePropagation();e.preventDefault();lp=false}},true);
 })();
 </script>
 </body></html>
