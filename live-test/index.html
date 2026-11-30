@@ -459,8 +459,8 @@ function dvArrows(){const w=document.getElementById('dvw'),a=document.getElement
   h+='<path data-i="'+idx+'" d="'+d+'" marker-end="url(#dvah)"/><circle cx="'+sx+'" cy="'+sy+'" r="4" fill="#37474f"/>'});
  a.innerHTML=h;a.querySelectorAll('path[d]').forEach(p=>{if(p.closest('marker'))return;const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;p.style.animation='dvdr .6s '+(p.dataset.i!==undefined?(250+(+p.dataset.i)*450):0)+'ms ease forwards'})}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')dvClose()});window.addEventListener('resize',()=>{if(document.getElementById('dv'))dvArrows()});
-function toast(){let t=document.getElementById('tst');if(!t){t=document.createElement('div');t.id='tst';document.body.appendChild(t)}t.textContent='🔒 هذه النسخة للعرض فقط. للتعديل أو التحكم يجب الرجوع إلى المبرمج وصاحب الموقع.';t.className='on';clearTimeout(toast.t);toast.t=setTimeout(()=>{t.className=''},4000)}
-function lock(){if(!RO)return;p.insertAdjacentHTML('afterbegin','<div class="vb" style="background:#fff3e0;color:#b71c1c">🔒 نسخة للعرض فقط — للتعديل أو التحكم يجب الرجوع إلى المبرمج وصاحب الموقع</div>');
+function toast(){let t=document.getElementById('tst');if(!t){t=document.createElement('div');t.id='tst';document.body.appendChild(t)}t.textContent='🔒 '+ROMSG();t.className='on';clearTimeout(toast.t);toast.t=setTimeout(()=>{t.className=''},4000)}
+function lock(){if(!RO)return;p.insertAdjacentHTML('afterbegin','<div class="vb" data-ro="1" style="background:#fff3e0;color:#b71c1c">🔒 '+ROMSG()+'</div>');
  p.querySelectorAll('input,textarea').forEach(e=>{e.readOnly=true;e.addEventListener('focus',()=>{e.blur();toast()})});
  p.querySelectorAll('select').forEach(e=>{e.addEventListener('mousedown',v=>{v.preventDefault();toast()});e.addEventListener('keydown',v=>{v.preventDefault();toast()})})}
 function dash(){sel=null;draw();const G={};['سيوي','مجدول','الإجمالي'].forEach(n=>{G[n]={a:0,A:0,B:0,C:0,F:0}});
@@ -1052,6 +1052,27 @@ var b=document.getElementById('locbtn'),t=null,lp=false;
 b.addEventListener('pointerdown',function(){lp=false;t=setTimeout(function(){lp=true;window.__lcShow&&window.__lcShow()},900)});
 ['pointerup','pointerleave','pointercancel'].forEach(function(e){b.addEventListener(e,function(){clearTimeout(t)})});
 b.addEventListener('click',function(e){if(lp){e.stopImmediatePropagation();e.preventDefault();lp=false}},true);
+})();
+</script>
+<script id="romsg">/* RO-MSG v1: view-only notice naming the developer (name stays in English in every language) */
+(function(){
+var NAME='\u2068Ziad Abdullah\u2069';
+var M={
+ar:'هذه نسخة للعرض فقط من النظام. لأي تعديل برجاء التواصل مع المطوّر {n}.',
+en:'This is a view-only copy of the system. For any changes, please contact the developer {n}.',
+fr:'Ceci est une copie en lecture seule du système. Pour toute modification, veuillez contacter le développeur {n}.',
+es:'Esta es una copia de solo lectura del sistema. Para cualquier cambio, comuníquese con el desarrollador {n}.',
+de:'Dies ist eine reine Ansichtskopie des Systems. Für Änderungen wenden Sie sich bitte an den Entwickler {n}.',
+it:'Questa è una copia di sola visualizzazione del sistema. Per qualsiasi modifica, contatta lo sviluppatore {n}.',
+tr:'Bu, sistemin yalnızca görüntülenebilir bir kopyasıdır. Herhangi bir değişiklik için lütfen geliştirici {n} ile iletişime geçin.',
+ru:'Это копия системы только для просмотра. По любым вопросам об изменениях свяжитесь с разработчиком {n}.',
+zh:'这是系统的只读副本。如需任何更改，请联系开发者 {n}。',
+hi:'यह सिस्टम की केवल देखने वाली प्रति है। किसी भी बदलाव के लिए कृपया डेवलपर {n} से संपर्क करें।',
+bn:'এটি সিস্টেমের একটি শুধু দেখার কপি। যেকোনো পরিবর্তনের জন্য অনুগ্রহ করে ডেভেলপার {n}-এর সাথে যোগাযোগ করুন।',
+ur:'یہ سسٹم کی صرف دیکھنے کے لیے کاپی ہے۔ کسی بھی تبدیلی کے لیے براہِ کرم ڈویلپر {n} سے رابطہ کریں۔'};
+window.ROMSG=function(){return (M[window.__LG||'ar']||M.en).replace('{n}',NAME)};
+function upd(){document.querySelectorAll('[data-ro="1"]').forEach(function(e){e.textContent='\ud83d\udd12 '+window.ROMSG()});var t=document.getElementById('tst');if(t&&t.className==='on')t.textContent='\ud83d\udd12 '+window.ROMSG()}
+window.addEventListener('i18n',function(){setTimeout(upd,0)});
 })();
 </script>
 </body></html>
