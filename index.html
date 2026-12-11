@@ -278,6 +278,10 @@ main{position:relative}
 #gm .gx{flex:none;background:none;border:none;color:#cfc8ae;font-size:20px;line-height:1;cursor:pointer;padding:0 2px;min-height:0}
 @media print{#gm{display:none!important}}
 @media(prefers-reduced-motion:reduce){#gm{transition:none}}
+</style><style>/* chrome=0: map-only view (sidebar and top bar hidden) */
+html.chrome0 #sb,html.chrome0 #sbt,html.chrome0 header{display:none!important}
+html.chrome0 body{padding-right:0!important}
+html.chrome0 main{margin-right:0!important}
 </style></head><body>
 <div id="gm" role="status" aria-live="polite"><div class="gi"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="display:block;color:#D6A34A;overflow:visible"><path d="M11 23 Q12.6 15 12 9" fill="none" stroke="#b08a5a" stroke-width="2" stroke-linecap="round"/><g fill="currentColor"><path d="M12 9C9 3 3 4 1.5 8.5C5.5 6.5 9 7.5 12 9Z"/><path d="M12 9C15 3 21 4 22.5 8.5C18.5 6.5 15 7.5 12 9Z"/><path d="M12 9C10 2 6 1 4 2.5C7 3 9.5 5.5 12 9Z"/><path d="M12 9C14 2 18 1 20 2.5C17 3 14.5 5.5 12 9Z"/><path d="M12 9C11 5 12 2 12 1C13 3 13 6 12 9Z"/></g></svg></div><div class="gt"><div class="gh" id="gmh"></div><div class="gn" id="gmn"></div><div class="gs" id="gms"></div></div><div class="gmb"><button class="gx" id="gmr" type="button" aria-label="Replay"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button><button class="gx" id="gmm" type="button" aria-label="Mute"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="gmw" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path id="gmz" d="M16 9l5 6M21 9l-5 6" style="display:none"/></svg></button></div><button class="gx" id="gmx" type="button" aria-label="Close">×</button></div>
 <div id="lang" role="dialog" aria-modal="true" aria-label="Language selection / اختيار اللغة"><div class="lc"><div class="lht" id="lht">اختر لغتك</div><div class="lhs" id="lhs">Choose your language</div><div class="lgr" id="lgr"></div></div></div>
@@ -506,8 +510,9 @@ const LANGS=[['ar','العربية'],['en','English'],['fr','Français'],['es','
 let cur='ar',stored=null;
 try{stored=localStorage.getItem('frmlang')}catch(e){}
 /* URL params: ?lang=ar|en applies that language and skips the picker; ?embed=1 removes the welcome layer. No params = unchanged. */
-const QP=new URLSearchParams(location.search),QL=(QP.get('lang')||'').toLowerCase(),EMB=(QP.get('embed')==='1'||QP.get('embed')==='true');
+const QP=new URLSearchParams(location.search),QL=(QP.get('lang')||'').toLowerCase(),EMB=(QP.get('embed')==='1'||QP.get('embed')==='true'),CHR=(QP.get('chrome')==='0');
 if(T[QL])cur=QL;
+if(CHR)document.documentElement.classList.add('chrome0');
 
 function dgt(x){x=String(x);if(cur==='ar')x=x.replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]).replace(/,/g,'٬');return x}
 function fillK(){try{const S=stats(),t=T[cur],fm=n=>dgt(n.toLocaleString('en-US'));document.getElementById('wks').innerHTML=[[fm(S.n),t.k1],[fm(S.holes),t.k2],[fm(S.pl),t.k3],[dgt(S.pct.toFixed(0))+(cur==='ar'?'٪':'%'),t.k4]].map(a=>'<div><b>'+a[0]+'</b><span>'+a[1]+'</span></div>').join('')}catch(e){const k=document.getElementById('wks');if(k)k.style.display='none'}}
