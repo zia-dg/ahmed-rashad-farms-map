@@ -505,6 +505,9 @@ ur:{lt:'اپنی زبان منتخب کریں',lh:'آپ اسے بعد میں ب�
 const LANGS=[['ar','العربية'],['en','English'],['fr','Français'],['es','Español'],['de','Deutsch'],['it','Italiano'],['tr','Türkçe'],['ru','Русский'],['zh','中文'],['hi','हिन्दी'],['bn','বাংলা'],['ur','اردو']];
 let cur='ar',stored=null;
 try{stored=localStorage.getItem('frmlang')}catch(e){}
+/* URL params: ?lang=ar|en applies that language and skips the picker; ?embed=1 removes the welcome layer. No params = unchanged. */
+const QP=new URLSearchParams(location.search),QL=(QP.get('lang')||'').toLowerCase(),EMB=(QP.get('embed')==='1'||QP.get('embed')==='true');
+if(T[QL])cur=QL;
 
 function dgt(x){x=String(x);if(cur==='ar')x=x.replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]).replace(/,/g,'٬');return x}
 function fillK(){try{const S=stats(),t=T[cur],fm=n=>dgt(n.toLocaleString('en-US'));document.getElementById('wks').innerHTML=[[fm(S.n),t.k1],[fm(S.holes),t.k2],[fm(S.pl),t.k3],[dgt(S.pct.toFixed(0))+(cur==='ar'?'٪':'%'),t.k4]].map(a=>'<div><b>'+a[0]+'</b><span>'+a[1]+'</span></div>').join('')}catch(e){const k=document.getElementById('wks');if(k)k.style.display='none'}}
@@ -527,7 +530,7 @@ function mIcon(){document.getElementById('gmw').style.display=muted?'none':'';do
 function stopSay(){try{Object.values(AU).forEach(a=>{a.pause();a.currentTime=0})}catch(e){}}
 function say(force){try{if(muted&&!force)return;stopSay();const a=aud(cur);a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 let gmT=null;
-function greet(){const g=GR[cur]||GR.en,b=document.getElementById('gm');if(!b)return;b.setAttribute('dir',RTL[cur]?'rtl':'ltr');b.setAttribute('lang',cur);
+function greet(){if(EMB)return;const g=GR[cur]||GR.en,b=document.getElementById('gm');if(!b)return;b.setAttribute('dir',RTL[cur]?'rtl':'ltr');b.setAttribute('lang',cur);
  document.getElementById('gmh').textContent=g[0];document.getElementById('gmn').textContent=g[1];document.getElementById('gms').textContent=g[2];
  say(false);setTimeout(()=>{b.classList.add('on')},450);clearTimeout(gmT);gmT=setTimeout(()=>b.classList.remove('on'),11000)}
 document.getElementById('gmx').onclick=()=>{clearTimeout(gmT);stopSay();document.getElementById('gm').classList.remove('on')};
@@ -540,6 +543,9 @@ document.getElementById('wmp').onclick=()=>{try{closeCC()}catch(e){}close()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!L.classList.contains('out')){hideL();return}if(document.getElementById('wel'))close()}});
 window.addEventListener('load',()=>{bg();fillK()});if(document.readyState==='complete'){bg();fillK()}
 apply();
+if(EMB){try{W.classList.add('out');if(W.parentNode)W.parentNode.removeChild(W)}catch(e){}hideL()}
+else if(T[QL]){hideL()}
+if(EMB||T[QL]){const syncL=()=>{try{if(typeof window.__setLang==='function')window.__setLang(cur)}catch(e){}};setTimeout(syncL,0);window.addEventListener('load',syncL)}
 setTimeout(()=>{if(L.classList.contains('out')){const b=document.getElementById('wgo');b&&b.focus({preventScroll:true})}},400);
 })();
 /* Premium layer 2: sidebar, top bar, search, overview+charts, presentation. Read-only; uses D/gv/code/valve. */
