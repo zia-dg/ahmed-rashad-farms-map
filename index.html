@@ -543,7 +543,7 @@ document.getElementById('wmp').onclick=()=>{try{closeCC()}catch(e){}close()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!L.classList.contains('out')){hideL();return}if(document.getElementById('wel'))close()}});
 window.addEventListener('load',()=>{bg();fillK()});if(document.readyState==='complete'){bg();fillK()}
 apply();
-if(EMB){try{W.classList.add('out');if(W.parentNode)W.parentNode.removeChild(W)}catch(e){}hideL()}
+if(EMB){try{W.classList.add('out');if(W.parentNode)W.parentNode.removeChild(W)}catch(e){}hideL();setTimeout(()=>{try{closeCC()}catch(e){}},0)}
 else if(T[QL]){hideL()}
 if(EMB||T[QL]){const syncL=()=>{try{if(typeof window.__setLang==='function')window.__setLang(cur)}catch(e){}};setTimeout(syncL,0);window.addEventListener('load',syncL)}
 setTimeout(()=>{if(L.classList.contains('out')){const b=document.getElementById('wgo');b&&b.focus({preventScroll:true})}},400);
